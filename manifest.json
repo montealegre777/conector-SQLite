@@ -1,0 +1,56 @@
+{
+  "id": "sqlite",
+  "name": "SQLite",
+  "name_en": "SQLite",
+  "version": "1.0.0",
+  "description": "Consulta de archivos SQLite en modo solo lectura: listar tablas, leer tablas con límite y ejecutar consultas SELECT/WITH seguras",
+  "description_en": "Read-only SQLite file queries: list tables, read tables with limits, and run safe SELECT/WITH queries",
+  "category": "Bases de datos",
+  "category_en": "Databases",
+  "keywords": ["sqlite", "database", "base de datos", "archivo sqlite", "sql", "lectura"],
+  "icon": "icon.svg",
+  "library": {
+    "package": "ruvic-sqlite-connector",
+    "install": "pip install git+https://github.com/tu-org/conector-sqlite.git#subdirectory=lib",
+    "import_name": "ruvic_sqlite_connector"
+  },
+  "auth_modes": [
+    {
+      "id": "database_file",
+      "label": "Archivo SQLite local",
+      "fields": [
+        {
+          "key": "database_path",
+          "label": "Ruta del archivo SQLite",
+          "type": "text",
+          "required": true,
+          "placeholder": "/data/clientes.sqlite",
+          "help_text": "Ruta absoluta o relativa al archivo .sqlite/.db accesible desde el runtime de Ruvic. El conector lo abre en modo solo lectura."
+        },
+        {
+          "key": "timeout",
+          "label": "Timeout de bloqueo (segundos)",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "help_text": "Tiempo máximo de espera si el archivo SQLite está bloqueado por otro proceso."
+        },
+        {
+          "key": "max_rows",
+          "label": "Máximo de filas por consulta",
+          "type": "number",
+          "required": false,
+          "default": "1000",
+          "help_text": "Límite máximo de filas que el conector retornará por lectura o consulta."
+        }
+      ]
+    }
+  ],
+  "env_prefix": "RUVIC_SQLITE_",
+  "operations": ["db.list_tables", "db.read_table", "db.execute_read_query"],
+  "test_connection": true,
+  "docs": {
+    "skill": "SKILL.md",
+    "permissions_note": "El runtime de Ruvic necesita permiso de lectura sobre el archivo SQLite y sobre el directorio que lo contiene. No se requieren permisos de escritura."
+  }
+}

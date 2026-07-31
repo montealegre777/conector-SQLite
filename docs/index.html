@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es" data-connector="sqlite">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conector SQLite — Ruvic</title>
+  <link rel="stylesheet" href="assets/ruvic.css">
+</head>
+<body>
+<header class="ruvic-header">
+  <div class="ruvic-header-inner">
+    <img class="ruvic-logo" src="assets/icon.svg" alt="SQLite">
+    <p class="ruvic-wordmark">Ruvic</p>
+    <h1 data-i18n="titulo">Conector SQLite — Guía de configuración</h1>
+    <p class="subtitle" data-i18n="subtitulo">Consulta archivos SQLite desde Ruvic Engine en modo seguro de solo lectura.</p>
+    <div class="meta">
+      <span class="ruvic-badge">SQLite</span>
+      <span class="ruvic-badge" data-i18n="badge_readonly">Solo lectura</span>
+      <span class="ruvic-badge">v1.0.0</span>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Idioma / Language">
+      <button type="button" data-set-lang="es" class="active">ES</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="ruvic-container">
+  <nav class="ruvic-toc" aria-label="Contenido">
+    <h2 data-i18n="toc_titulo">Contenido</h2>
+    <ol>
+      <li><a href="#que-es" data-i18n="toc_que_es">¿Qué es y para qué sirve?</a></li>
+      <li><a href="#prerrequisitos" data-i18n="toc_prerrequisitos">Prerrequisitos</a></li>
+      <li><a href="#configuracion-fabricante" data-i18n="toc_fabricante">Configuración en el fabricante</a></li>
+      <li><a href="#permisos" data-i18n="toc_permisos">Permisos requeridos</a></li>
+      <li><a href="#configuracion-ruvic" data-i18n="toc_ruvic">Configuración en Ruvic</a></li>
+      <li><a href="#verificacion" data-i18n="toc_verificacion">Verificación</a></li>
+      <li><a href="#solucion-problemas" data-i18n="toc_problemas">Solución de problemas</a></li>
+      <li><a href="#faq-seguridad" data-i18n="toc_faq">Preguntas frecuentes y notas de seguridad</a></li>
+    </ol>
+  </nav>
+
+  <section>
+    <h2 id="que-es" data-i18n="que_es_h2">1. ¿Qué es y para qué sirve?</h2>
+    <p data-i18n="que_es_p1">El conector SQLite permite que Ruvic consulte archivos de base de datos SQLite en modo solo lectura. SQLite es una base de datos contenida en un único archivo, común en aplicaciones móviles, herramientas internas, prototipos, exportaciones y sistemas embebidos.</p>
+    <p data-i18n="que_es_p2">Con este conector puedes pedirle al agente listar tablas, leer una tabla con límite o ejecutar consultas SELECT/WITH para analizar información sin modificar el archivo.</p>
+    <table>
+      <thead><tr><th data-i18n="op_col1">Operación</th><th data-i18n="op_col2">Qué hace</th></tr></thead>
+      <tbody>
+        <tr><td><code>db.list_tables</code></td><td data-i18n="op_list">Lista tablas y opcionalmente vistas del archivo SQLite.</td></tr>
+        <tr><td><code>db.read_table</code></td><td data-i18n="op_read">Lee filas de una tabla con límite y offset.</td></tr>
+        <tr><td><code>db.execute_read_query</code></td><td data-i18n="op_query">Ejecuta consultas SELECT/WITH de solo lectura.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout callout-info"><span class="callout-title" data-i18n="readonly_title">Solo lectura por diseño</span><span data-i18n="readonly_text">El archivo se abre con mode=ro y el conector bloquea cláusulas de escritura antes de ejecutar consultas.</span></div>
+  </section>
+
+  <section>
+    <h2 id="prerrequisitos" data-i18n="prereq_h2">2. Prerrequisitos</h2>
+    <ul>
+      <li data-i18n="prereq_1">Un archivo SQLite existente con extensión común como .sqlite, .sqlite3 o .db.</li>
+      <li data-i18n="prereq_2">La ruta del archivo debe ser accesible desde el runtime donde corre Ruvic.</li>
+      <li data-i18n="prereq_3">Permiso de lectura sobre el archivo y sobre el directorio que lo contiene.</li>
+      <li data-i18n="prereq_4">Conocer el límite máximo de filas que quieres permitir por consulta.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="configuracion-fabricante" data-i18n="fab_h2">3. Configuración en el fabricante</h2>
+    <p data-i18n="fab_p1">SQLite no tiene una consola de fabricante ni credenciales de nube. La configuración consiste en preparar el archivo y asegurar que Ruvic pueda leerlo.</p>
+    <ol class="ruvic-steps">
+      <li><strong data-i18n="fab_s1_t">Ubica el archivo SQLite.</strong><p data-i18n="fab_s1_p">Confirma la ruta exacta del archivo que quieres consultar, por ejemplo /data/clientes.sqlite.</p></li>
+      <li><strong data-i18n="fab_s2_t">Verifica que sea una base SQLite válida.</strong><p data-i18n="fab_s2_p">Puedes abrirlo con sqlite3 o una herramienta como DB Browser for SQLite y ejecutar SELECT name FROM sqlite_master.</p><pre><code>sqlite3 /data/clientes.sqlite "SELECT name, type FROM sqlite_master WHERE type='table';"</code></pre></li>
+      <li><strong data-i18n="fab_s3_t">Configura permisos de lectura.</strong><p data-i18n="fab_s3_p">Asegura que el proceso de Ruvic tenga permiso de lectura sobre el archivo y acceso al directorio.</p><pre><code>chmod 0444 /data/clientes.sqlite
+chmod 0555 /data</code></pre></li>
+      <li><strong data-i18n="fab_s4_t">Monta o copia el archivo al runtime de Ruvic.</strong><p data-i18n="fab_s4_p">Si Ruvic corre en contenedor o sandbox, el archivo debe estar disponible dentro de ese entorno en la misma ruta configurada.</p><div class="screenshot-placeholder" data-i18n="fab_placeholder">[ Captura: ubicación o montaje del archivo SQLite — reemplazar por assets/img/sqlite-file-location.png si aplica ]</div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 id="permisos" data-i18n="permisos_h2">4. Permisos requeridos</h2>
+    <table>
+      <thead><tr><th data-i18n="perm_col1">Permiso</th><th data-i18n="perm_col2">Para qué se usa</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="perm_file">Lectura sobre el archivo SQLite</td><td data-i18n="perm_file_desc">Abrir la base en modo solo lectura y consultar tablas.</td></tr>
+        <tr><td data-i18n="perm_dir">Lectura/ejecución sobre el directorio</td><td data-i18n="perm_dir_desc">Permitir que el runtime resuelva y abra la ruta del archivo.</td></tr>
+        <tr><td data-i18n="perm_no_write">Sin escritura</td><td data-i18n="perm_no_write_desc">No se necesitan permisos de escritura; el conector está diseñado para lectura.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="configuracion-ruvic" data-i18n="ruvic_h2">5. Configuración en Ruvic</h2>
+    <p data-i18n="ruvic_p1">Entra a Settings → Conectores, busca SQLite y completa el formulario.</p>
+    <table>
+      <thead><tr><th data-i18n="field_col1">Campo</th><th data-i18n="field_col2">Valor</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="field_path">Ruta del archivo SQLite</td><td data-i18n="field_path_desc">Ruta accesible desde Ruvic, por ejemplo /data/clientes.sqlite.</td></tr>
+        <tr><td data-i18n="field_timeout">Timeout de bloqueo</td><td data-i18n="field_timeout_desc">Segundos de espera si otro proceso bloquea el archivo. Default: 10.</td></tr>
+        <tr><td data-i18n="field_max_rows">Máximo de filas</td><td data-i18n="field_max_rows_desc">Límite superior de filas retornadas por lectura. Default: 1000.</td></tr>
+      </tbody>
+    </table>
+    <p data-i18n="ruvic_p2">Guarda y pulsa Probar conexión para confirmar que el archivo existe, es legible y SQLite responde.</p>
+  </section>
+
+  <section>
+    <h2 id="verificacion" data-i18n="verif_h2">6. Verificación</h2>
+    <ol class="ruvic-steps">
+      <li><strong data-i18n="verif_s1_t">Test de conexión exitoso.</strong><p data-i18n="verif_s1_p">El botón Probar conexión debe indicar que el archivo SQLite se abrió correctamente.</p></li>
+      <li><strong data-i18n="verif_s2_t">Automatización mínima.</strong><p data-i18n="verif_s2_p">Pídele al agente: “Lista las tablas del archivo SQLite y muéstrame las primeras 10 filas de la tabla principal”.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 id="solucion-problemas" data-i18n="prob_h2">7. Solución de problemas</h2>
+    <table>
+      <thead><tr><th data-i18n="prob_col1">Mensaje o síntoma</th><th data-i18n="prob_col2">Causa probable y solución</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="prob_missing">Faltan variables de entorno</td><td data-i18n="prob_missing_desc">El formulario no tiene ruta de archivo. Completa Ruta del archivo SQLite.</td></tr>
+        <tr><td data-i18n="prob_not_found">El archivo SQLite no existe</td><td data-i18n="prob_not_found_desc">La ruta es incorrecta o el archivo no está montado en el runtime.</td></tr>
+        <tr><td data-i18n="prob_perm">Permisos insuficientes</td><td data-i18n="prob_perm_desc">El proceso de Ruvic no puede leer el archivo o directorio.</td></tr>
+        <tr><td data-i18n="prob_locked">Archivo bloqueado</td><td data-i18n="prob_locked_desc">Otro proceso está usando la base. Cierra ese proceso o aumenta el timeout.</td></tr>
+        <tr><td data-i18n="prob_blocked">Consulta bloqueada por seguridad</td><td data-i18n="prob_blocked_desc">La consulta contiene escritura o no empieza por SELECT/WITH. Usa solo consultas de lectura.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="faq-seguridad" data-i18n="faq_h2">8. Preguntas frecuentes y notas de seguridad</h2>
+    <h3 data-i18n="faq_q1">¿El conector puede modificar el archivo?</h3><p data-i18n="faq_a1">No. Se abre en modo solo lectura y bloquea consultas de escritura antes de ejecutarlas.</p>
+    <h3 data-i18n="faq_q2">¿SQLite usa usuario y contraseña?</h3><p data-i18n="faq_a2">No en el uso estándar de archivos SQLite. La seguridad depende de permisos del archivo y del entorno donde está montado.</p>
+    <h3 data-i18n="faq_q3">¿Qué hago si el archivo contiene datos sensibles?</h3><p data-i18n="faq_a3">Configura permisos mínimos, evita montar archivos innecesarios y limita las filas retornadas por consulta.</p>
+    <div class="callout callout-warning"><span class="callout-title" data-i18n="sec_title">Buenas prácticas</span><span data-i18n="sec_text">Usa copias de solo lectura cuando sea posible, limita filas y no expongas archivos SQLite que contengan información que el agente no necesita.</span></div>
+  </section>
+</main>
+
+<footer class="ruvic-footer"><div class="tagline">Opera, factura, escala — aunque tu equipo no esté</div><div>Ruvic Engine · @ruvic_ai</div></footer>
+
+<script>
+window.I18N = window.I18N || {};
+window.I18N['sqlite'] = {
+  es: {
+    titulo:'Conector SQLite — Guía de configuración', subtitulo:'Consulta archivos SQLite desde Ruvic Engine en modo seguro de solo lectura.', badge_readonly:'Solo lectura', toc_titulo:'Contenido', toc_que_es:'¿Qué es y para qué sirve?', toc_prerrequisitos:'Prerrequisitos', toc_fabricante:'Configuración en el fabricante', toc_permisos:'Permisos requeridos', toc_ruvic:'Configuración en Ruvic', toc_verificacion:'Verificación', toc_problemas:'Solución de problemas', toc_faq:'Preguntas frecuentes y notas de seguridad', que_es_h2:'1. ¿Qué es y para qué sirve?', que_es_p1:'El conector SQLite permite que Ruvic consulte archivos de base de datos SQLite en modo solo lectura. SQLite es una base de datos contenida en un único archivo, común en aplicaciones móviles, herramientas internas, prototipos, exportaciones y sistemas embebidos.', que_es_p2:'Con este conector puedes pedirle al agente listar tablas, leer una tabla con límite o ejecutar consultas SELECT/WITH para analizar información sin modificar el archivo.', op_col1:'Operación', op_col2:'Qué hace', op_list:'Lista tablas y opcionalmente vistas del archivo SQLite.', op_read:'Lee filas de una tabla con límite y offset.', op_query:'Ejecuta consultas SELECT/WITH de solo lectura.', readonly_title:'Solo lectura por diseño', readonly_text:'El archivo se abre con mode=ro y el conector bloquea cláusulas de escritura antes de ejecutar consultas.', prereq_h2:'2. Prerrequisitos', prereq_1:'Un archivo SQLite existente con extensión común como .sqlite, .sqlite3 o .db.', prereq_2:'La ruta del archivo debe ser accesible desde el runtime donde corre Ruvic.', prereq_3:'Permiso de lectura sobre el archivo y sobre el directorio que lo contiene.', prereq_4:'Conocer el límite máximo de filas que quieres permitir por consulta.', fab_h2:'3. Configuración en el fabricante', fab_p1:'SQLite no tiene una consola de fabricante ni credenciales de nube. La configuración consiste en preparar el archivo y asegurar que Ruvic pueda leerlo.', fab_s1_t:'Ubica el archivo SQLite.', fab_s1_p:'Confirma la ruta exacta del archivo que quieres consultar, por ejemplo /data/clientes.sqlite.', fab_s2_t:'Verifica que sea una base SQLite válida.', fab_s2_p:'Puedes abrirlo con sqlite3 o una herramienta como DB Browser for SQLite y ejecutar SELECT name FROM sqlite_master.', fab_s3_t:'Configura permisos de lectura.', fab_s3_p:'Asegura que el proceso de Ruvic tenga permiso de lectura sobre el archivo y acceso al directorio.', fab_s4_t:'Monta o copia el archivo al runtime de Ruvic.', fab_s4_p:'Si Ruvic corre en contenedor o sandbox, el archivo debe estar disponible dentro de ese entorno en la misma ruta configurada.', fab_placeholder:'[ Captura: ubicación o montaje del archivo SQLite — reemplazar por assets/img/sqlite-file-location.png si aplica ]', permisos_h2:'4. Permisos requeridos', perm_col1:'Permiso', perm_col2:'Para qué se usa', perm_file:'Lectura sobre el archivo SQLite', perm_file_desc:'Abrir la base en modo solo lectura y consultar tablas.', perm_dir:'Lectura/ejecución sobre el directorio', perm_dir_desc:'Permitir que el runtime resuelva y abra la ruta del archivo.', perm_no_write:'Sin escritura', perm_no_write_desc:'No se necesitan permisos de escritura; el conector está diseñado para lectura.', ruvic_h2:'5. Configuración en Ruvic', ruvic_p1:'Entra a Settings → Conectores, busca SQLite y completa el formulario.', field_col1:'Campo', field_col2:'Valor', field_path:'Ruta del archivo SQLite', field_path_desc:'Ruta accesible desde Ruvic, por ejemplo /data/clientes.sqlite.', field_timeout:'Timeout de bloqueo', field_timeout_desc:'Segundos de espera si otro proceso bloquea el archivo. Default: 10.', field_max_rows:'Máximo de filas', field_max_rows_desc:'Límite superior de filas retornadas por lectura. Default: 1000.', ruvic_p2:'Guarda y pulsa Probar conexión para confirmar que el archivo existe, es legible y SQLite responde.', verif_h2:'6. Verificación', verif_s1_t:'Test de conexión exitoso.', verif_s1_p:'El botón Probar conexión debe indicar que el archivo SQLite se abrió correctamente.', verif_s2_t:'Automatización mínima.', verif_s2_p:'Pídele al agente: “Lista las tablas del archivo SQLite y muéstrame las primeras 10 filas de la tabla principal”.', prob_h2:'7. Solución de problemas', prob_col1:'Mensaje o síntoma', prob_col2:'Causa probable y solución', prob_missing:'Faltan variables de entorno', prob_missing_desc:'El formulario no tiene ruta de archivo. Completa Ruta del archivo SQLite.', prob_not_found:'El archivo SQLite no existe', prob_not_found_desc:'La ruta es incorrecta o el archivo no está montado en el runtime.', prob_perm:'Permisos insuficientes', prob_perm_desc:'El proceso de Ruvic no puede leer el archivo o directorio.', prob_locked:'Archivo bloqueado', prob_locked_desc:'Otro proceso está usando la base. Cierra ese proceso o aumenta el timeout.', prob_blocked:'Consulta bloqueada por seguridad', prob_blocked_desc:'La consulta contiene escritura o no empieza por SELECT/WITH. Usa solo consultas de lectura.', faq_h2:'8. Preguntas frecuentes y notas de seguridad', faq_q1:'¿El conector puede modificar el archivo?', faq_a1:'No. Se abre en modo solo lectura y bloquea consultas de escritura antes de ejecutarlas.', faq_q2:'¿SQLite usa usuario y contraseña?', faq_a2:'No en el uso estándar de archivos SQLite. La seguridad depende de permisos del archivo y del entorno donde está montado.', faq_q3:'¿Qué hago si el archivo contiene datos sensibles?', faq_a3:'Configura permisos mínimos, evita montar archivos innecesarios y limita las filas retornadas por consulta.', sec_title:'Buenas prácticas', sec_text:'Usa copias de solo lectura cuando sea posible, limita filas y no expongas archivos SQLite que contengan información que el agente no necesita.'
+  },
+  en: {
+    titulo:'SQLite Connector — Setup Guide', subtitulo:'Query SQLite files from Ruvic Engine in safe read-only mode.', badge_readonly:'Read-only', toc_titulo:'Contents', toc_que_es:'What is it and what is it for?', toc_prerrequisitos:'Prerequisites', toc_fabricante:'Vendor-side setup', toc_permisos:'Required permissions', toc_ruvic:'Setup in Ruvic', toc_verificacion:'Verification', toc_problemas:'Troubleshooting', toc_faq:'FAQ and security notes', que_es_h2:'1. What is it and what is it for?', que_es_p1:'The SQLite connector lets Ruvic query SQLite database files in read-only mode. SQLite is a database contained in a single file, commonly used in mobile apps, internal tools, prototypes, exports and embedded systems.', que_es_p2:'With this connector you can ask the agent to list tables, read a table with a limit, or run SELECT/WITH queries to analyze information without modifying the file.', op_col1:'Operation', op_col2:'What it does', op_list:'Lists tables and optionally views from the SQLite file.', op_read:'Reads rows from a table with limit and offset.', op_query:'Runs read-only SELECT/WITH queries.', readonly_title:'Read-only by design', readonly_text:'The file is opened with mode=ro and the connector blocks write clauses before running queries.', prereq_h2:'2. Prerequisites', prereq_1:'An existing SQLite file with a common extension such as .sqlite, .sqlite3 or .db.', prereq_2:'The file path must be accessible from the runtime where Ruvic runs.', prereq_3:'Read permission on the file and on the directory that contains it.', prereq_4:'Know the maximum row limit you want to allow per query.', fab_h2:'3. Vendor-side setup', fab_p1:'SQLite has no vendor console or cloud credentials. Setup means preparing the file and ensuring Ruvic can read it.', fab_s1_t:'Locate the SQLite file.', fab_s1_p:'Confirm the exact path of the file you want to query, for example /data/customers.sqlite.', fab_s2_t:'Verify it is a valid SQLite database.', fab_s2_p:'You can open it with sqlite3 or a tool such as DB Browser for SQLite and run SELECT name FROM sqlite_master.', fab_s3_t:'Configure read permissions.', fab_s3_p:'Ensure the Ruvic process has read permission on the file and access to the directory.', fab_s4_t:'Mount or copy the file into the Ruvic runtime.', fab_s4_p:'If Ruvic runs in a container or sandbox, the file must be available inside that environment at the configured path.', fab_placeholder:'[ Screenshot: SQLite file location or mount — replace with assets/img/sqlite-file-location.png if applicable ]', permisos_h2:'4. Required permissions', perm_col1:'Permission', perm_col2:'Why it is needed', perm_file:'Read on the SQLite file', perm_file_desc:'Open the database in read-only mode and query tables.', perm_dir:'Read/execute on the directory', perm_dir_desc:'Allow the runtime to resolve and open the file path.', perm_no_write:'No write permission', perm_no_write_desc:'Write permission is not required; the connector is designed for read-only access.', ruvic_h2:'5. Setup in Ruvic', ruvic_p1:'Go to Settings → Connectors, find SQLite and complete the form.', field_col1:'Field', field_col2:'Value', field_path:'SQLite file path', field_path_desc:'Path accessible from Ruvic, for example /data/customers.sqlite.', field_timeout:'Lock timeout', field_timeout_desc:'Seconds to wait if another process locks the file. Default: 10.', field_max_rows:'Maximum rows', field_max_rows_desc:'Upper limit of rows returned per read. Default: 1000.', ruvic_p2:'Save and click Test connection to confirm the file exists, is readable and SQLite responds.', verif_h2:'6. Verification', verif_s1_t:'Successful connection test.', verif_s1_p:'The Test connection button should report that the SQLite file opened correctly.', verif_s2_t:'Minimal automation.', verif_s2_p:'Ask the agent: “List the tables in the SQLite file and show me the first 10 rows from the main table.”', prob_h2:'7. Troubleshooting', prob_col1:'Message or symptom', prob_col2:'Likely cause and solution', prob_missing:'Missing environment variables', prob_missing_desc:'The form has no file path. Fill in SQLite file path.', prob_not_found:'SQLite file does not exist', prob_not_found_desc:'The path is wrong or the file is not mounted in the runtime.', prob_perm:'Insufficient permissions', prob_perm_desc:'The Ruvic process cannot read the file or directory.', prob_locked:'File locked', prob_locked_desc:'Another process is using the database. Close that process or increase the timeout.', prob_blocked:'Query blocked by security', prob_blocked_desc:'The query contains write operations or does not start with SELECT/WITH. Use read-only queries only.', faq_h2:'8. FAQ and security notes', faq_q1:'Can the connector modify the file?', faq_a1:'No. It opens the file in read-only mode and blocks write queries before execution.', faq_q2:'Does SQLite use username and password?', faq_a2:'Not in standard SQLite file usage. Security depends on file permissions and the environment where it is mounted.', faq_q3:'What if the file contains sensitive data?', faq_a3:'Configure minimum permissions, avoid mounting unnecessary files and limit rows returned per query.', sec_title:'Best practices', sec_text:'Use read-only copies when possible, limit rows and do not expose SQLite files containing information the agent does not need.'
+  }
+};
+(function () {
+  var connector = document.documentElement.getAttribute('data-connector') || 'sqlite';
+  var buttons = document.querySelectorAll('[data-set-lang]');
+  function apply(lang) {
+    var dict = (window.I18N[connector] || {})[lang] || {};
+    document.documentElement.setAttribute('lang', lang);
+    buttons.forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-set-lang') === lang); });
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (Object.prototype.hasOwnProperty.call(dict, key)) el.textContent = dict[key];
+    });
+    try { localStorage.setItem('ruvic-docs-lang', lang); } catch (e) {}
+  }
+  buttons.forEach(function (btn) { btn.addEventListener('click', function () { apply(btn.getAttribute('data-set-lang')); }); });
+  var saved = 'es';
+  try { saved = localStorage.getItem('ruvic-docs-lang') || 'es'; } catch (e) {}
+  apply(saved === 'en' ? 'en' : 'es');
+})();
+</script>
+</body>
+</html>
